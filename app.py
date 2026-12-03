@@ -72,19 +72,31 @@ st.sidebar.header("📊 Datos de producción")
 st.sidebar.caption("Introduce las mediciones complementarias del pozo.")
 
 valores = {}
+
 for col in features:
     stats = feature_stats[col]
+
     minimo = float(stats["min"])
     maximo = float(max(stats["max"], minimo + 1.0))
-    default = float(min(max(stats["default"], minimo), maximo))
+
+    default = float(
+        min(max(stats["default"], 0.0), maximo)
+    )
+
     paso = max((maximo - minimo) / 200.0, 0.01)
-    valores[col] = st.sidebar.slider(
-        display_names[col],
-        min_value=minimo,
-        max_value=maximo,
+
+    valores[col] = st.sidebar.number_input(
+        label=display_names[col],
+        min_value=0.0,
         value=default,
         step=paso,
-        help="El rango se calcula a partir de los datos utilizados para entrenar el modelo.",
+        format="%.3f",
+        help=(
+            f"Rango histórico: {minimo:,.3f} "
+            f"a {maximo:,.3f}. "
+            "Puedes escribir manualmente el valor."
+        ),
+        key=f"input_{col}"
     )
 
 st.subheader("📌 Resumen del modelo")
